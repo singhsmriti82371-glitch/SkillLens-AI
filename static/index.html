@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillLens AI — Smart Career Match &amp; Interview Prep</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=2" />
+</head>
+<body>
+
+  <!-- CLEAN BRIGHT TOP NAVBAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="brand-logo" title="SkillLens AI">SL</div>
+        <div class="search-wrap">
+          <svg class="search-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <input id="searchInput" type="search" placeholder="Search roles, companies, or skills…" aria-label="Search roles" />
+        </div>
+      </div>
+
+      <nav class="topnav" aria-label="Main navigation">
+        <button class="nav-tab active" data-tab="jobs">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17 6V5a3 3 0 0 0-3-3h-4a3 3 0 0 0-3 3v1H2v4a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V6zM9 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1H9zm10 9a4 4 0 0 0 3-1.38V17a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-4.38A4 4 0 0 0 5 14h5v1h4v-1z"/></svg>
+          <span>Discover</span>
+        </button>
+        <button class="nav-tab" data-tab="tracker">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <span>Applications</span>
+        </button>
+        <button class="nav-tab" data-tab="check">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+          <span>Check a Job</span>
+        </button>
+        <button class="nav-tab" data-tab="coach">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.2 5.2L20 10l-4.5 3.6L17 20l-5-3-5 3 1.5-6.4L4 10l5.8-1.8z"/></svg>
+          <span>Prep &amp; AI</span>
+        </button>
+        <button id="btnOpenPdf" class="btn btn-primary btn-sm nav-cta">Upload Resume</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="mob-search-wrap">
+    <input id="searchInputMob" type="search" placeholder="Search roles, companies, or skills…" />
+  </div>
+
+  <!-- 3-COLUMN CLEAN STUDENT WORKSPACE -->
+  <main class="shell">
+
+    <!-- LEFT: PROFILE + READINESS METER + SKILLS -->
+    <aside class="col-left">
+      <div class="card profile-card">
+        <div class="profile-banner"></div>
+        <div class="profile-body">
+          <div id="profAvatar" class="avatar">SS</div>
+          <h2 id="profName" class="prof-name">Loading…</h2>
+          <p id="profHeadline" class="prof-head"></p>
+          <p id="profLocation" class="prof-loc"></p>
+
+          <!-- Career Readiness Meter -->
+          <div class="readiness-box">
+            <div class="readiness-top">
+              <span>Career Readiness</span>
+              <strong id="readinessScore" class="text-blue">0%</strong>
+            </div>
+            <div class="meter-track"><div id="readinessBar" class="meter-fill"></div></div>
+            <div id="readinessLevel" class="readiness-lvl"></div>
+          </div>
+
+          <div class="prof-stats">
+            <div class="stat-row">
+              <span>Resume</span>
+              <span id="profSource" class="badge-blue">Starter</span>
+            </div>
+            <div class="stat-row">
+              <span>Average role fit</span>
+              <strong id="profAvgScore" class="text-blue">0%</strong>
+            </div>
+          </div>
+
+          <div class="prof-actions">
+            <button id="btnOpenPdfSide" class="btn btn-outline btn-sm full-w">Upload Resume PDF</button>
+            <div class="btn-pair">
+              <button id="btnEditProfile" class="btn btn-ghost btn-sm">Edit Profile</button>
+              <button id="btnResetProfile" class="btn btn-ghost btn-sm">Reset</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SKILLS MANAGER -->
+      <div class="card pad">
+        <div class="card-head-row">
+          <h3>My Skills</h3>
+          <span id="skillCount" class="count-pill">0</span>
+        </div>
+        <form id="addSkillForm" class="add-skill-row">
+          <input id="newSkillInput" type="text" list="knownSkillsList" placeholder="Add a skill…" />
+          <datalist id="knownSkillsList"></datalist>
+          <button type="submit" class="btn btn-primary btn-sm">+</button>
+        </form>
+        <div id="skillsChips" class="chip-wrap"></div>
+      </div>
+    </aside>
+
+    <!-- CENTER: MAIN WORKSPACE -->
+    <section class="col-center">
+
+      <!-- TAB 1: DISCOVER JOBS -->
+      <div id="panel-jobs" class="panel-view">
+        <div class="card pad composer-card">
+          <div class="composer-top">
+            <div>
+              <h1 class="page-title">Best Roles Matched For You</h1>
+              <p class="page-sub">See your real fit score, spot missing skills, and track every application in one place.</p>
+            </div>
+            <a href="/api/export-report" class="btn btn-outline btn-sm" download>Download Report</a>
+          </div>
+
+          <div class="controls-grid">
+            <label class="ctrl-label">
+              Sort Roles By
+              <select id="sortSelect">
+                <option value="score">Best Match</option>
+                <option value="salary">Highest Package</option>
+                <option value="missing">Fewest Skills Needed</option>
+                <option value="title">Job Title (A → Z)</option>
+              </select>
+            </label>
+            <label class="ctrl-label">
+              Minimum Match: <strong id="threshLabel" class="text-blue">60%</strong>
+              <input id="threshSlider" type="range" min="0" max="100" step="5" value="60" />
+            </label>
+          </div>
+
+          <div class="summary-strip">
+            <label class="toggle-check">
+              <input id="onlyAboveCheck" type="checkbox" />
+              <span>Show only strong matches</span>
+            </label>
+            <div class="strip-pills">
+              <span class="mini-pill"><strong id="kpiStrong" class="text-green">0</strong> strong matches</span>
+              <span class="mini-pill"><strong id="kpiSaved" class="text-blue">0</strong> tracked</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="jobsList" class="jobs-stack"></div>
+      </div>
+
+      <!-- TAB 2: MY APPLICATIONS TRACKER -->
+      <div id="panel-tracker" class="panel-view hidden">
+        <div class="card pad">
+          <h2 class="sec-title">My Applications Tracker</h2>
+          <p class="page-sub">Never lose track of a role again — save jobs, mark them applied, and update interview progress.</p>
+          <div class="tracker-kpis">
+            <div class="tk-box"><span class="tk-lbl">Saved</span><strong id="tkSaved">0</strong></div>
+            <div class="tk-box blue"><span class="tk-lbl">Applied</span><strong id="tkApplied">0</strong></div>
+            <div class="tk-box amber"><span class="tk-lbl">Interview</span><strong id="tkInterview">0</strong></div>
+            <div class="tk-box green"><span class="tk-lbl">Offer</span><strong id="tkOffer">0</strong></div>
+          </div>
+        </div>
+        <div id="trackerList" class="jobs-stack mt-16"></div>
+      </div>
+
+      <!-- TAB 3: CHECK ANY JOB DESCRIPTION / RESUME TEXT -->
+      <div id="panel-check" class="panel-view hidden">
+        <div class="card pad">
+          <h2 class="sec-title">Check Any Job Posting</h2>
+          <p class="page-sub">Saw a role on a college notice, WhatsApp group, email, or website? Paste it here to see your exact match instantly.</p>
+          <form id="addJobForm" class="form-stack">
+            <div class="form-2">
+              <label class="ctrl-label">Job Title *<input id="jdTitle" type="text" required placeholder="e.g. Junior Web Developer" /></label>
+              <label class="ctrl-label">Company<input id="jdCompany" type="text" placeholder="e.g. ABC Tech" /></label>
+              <label class="ctrl-label">Location<input id="jdLocation" type="text" value="India · Remote" /></label>
+              <label class="ctrl-label">Package (LPA)<input id="jdSalary" type="number" step="0.1" min="0" value="7.5" /></label>
+            </div>
+            <label class="ctrl-label">Paste Job Description *
+              <textarea id="jdDesc" rows="4" required placeholder="Paste the skills &amp; requirements mentioned in the job post…"></textarea>
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Check My Fit &amp; Save</button>
+              <button type="button" id="btnFillSampleJd" class="btn btn-outline">Try Sample Post</button>
+            </div>
+          </form>
+          <div id="jdResult" class="result-box hidden"></div>
+        </div>
+
+        <div class="card pad mt-16">
+          <h2 class="sec-title">Paste Resume Summary</h2>
+          <p class="page-sub">Don't have a PDF right now? Paste your resume text and we'll pick up your skills automatically.</p>
+          <form id="parseTextForm" class="form-stack">
+            <textarea id="resumePaste" rows="4" placeholder="Paste your resume text or list of projects &amp; skills…"></textarea>
+            <div class="form-actions">
+              <select id="parseMode" class="compact-sel">
+                <option value="merge">Add to my current skills</option>
+                <option value="replace">Replace my current skills</option>
+              </select>
+              <button type="submit" class="btn btn-primary">Update Skills</button>
+            </div>
+          </form>
+          <div id="parseResult" class="result-box hidden"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: AI PREP, COVER NOTE & INTERACTIVE MOCK INTERVIEW -->
+      <div id="panel-coach" class="panel-view hidden">
+        <div class="card pad">
+          <div class="composer-top">
+            <div>
+              <h2 class="sec-title">Personalized Prep &amp; Cover Note</h2>
+              <p id="coachJobLabel" class="page-sub">Pick any role to build your custom study plan, resume tips, and ready-to-send cover note.</p>
+            </div>
+            <button id="btnRunCoach" class="btn btn-primary btn-sm">Build My Prep Plan</button>
+          </div>
+          <div id="coachContent" class="coach-sections"></div>
+        </div>
+
+        <!-- INTERACTIVE MOCK INTERVIEW GRADER -->
+        <div class="card pad mt-16">
+          <h3 class="sub-head">Mock Interview Practice (Instant Score /10)</h3>
+          <p class="page-sub" style="margin-bottom:10px">Type your answer like you're speaking to an interviewer and get instant feedback.</p>
+          <label class="ctrl-label">Choose a Practice Question
+            <select id="mockQuestionSelect"></select>
+          </label>
+          <form id="mockForm" class="form-stack">
+            <textarea id="mockAnswer" rows="3" placeholder="Type your answer here… (mention a project, what you built, and what you learned)"></textarea>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-sm">Check My Answer</button>
+            </div>
+          </form>
+          <div id="mockFeedback" class="result-box hidden"></div>
+        </div>
+
+        <!-- QUICK CHAT -->
+        <div class="card pad mt-16">
+          <h3 class="sub-head">Ask Career Mentor</h3>
+          <div id="chatMessages" class="chat-box"></div>
+          <form id="chatForm" class="chat-row">
+            <input id="chatInput" type="text" placeholder="Ask in English, Hindi or Hinglish…" />
+            <button type="submit" class="btn btn-primary btn-sm">Send</button>
+          </form>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT SIDEBAR: WHAT-IF SKILL SIMULATOR + LEARNING PATH -->
+    <aside class="col-right">
+
+      <!-- INNOVATIVE FEATURE: WHAT-IF SKILL SIMULATOR -->
+      <div class="card pad sim-card">
+        <div class="card-head-row">
+          <h3>What-If Skill Simulator</h3>
+          <span class="badge-green">Live</span>
+        </div>
+        <p class="prof-loc">Tap any skill below to preview how much higher your match score jumps <strong>before</strong> you learn it.</p>
+        <div id="simOpportunities" class="chip-wrap"></div>
+        <div id="simResult" class="sim-result hidden"></div>
+        <button id="btnClearSim" class="btn btn-ghost btn-sm full-w hidden mt-12">Clear Simulation</button>
+      </div>
+
+      <!-- STEP-BY-STEP LEARNING PATH FOR SELECTED ROLE -->
+      <div class="card pad">
+        <div class="card-head-row">
+          <h3>Your Learning Path</h3>
+          <span id="rightReadyBadge" class="badge-green">Ready</span>
+        </div>
+        <p id="rightJobTitle" class="prof-loc"></p>
+        <div id="rightTree" class="tree-box"></div>
+
+        <div class="right-actions">
+          <button id="btnRightTrack" class="btn btn-primary full-w">Save / Track This Role</button>
+          <button id="btnJumpCoach" class="btn btn-outline btn-sm full-w">Practice Interview &amp; Cover Note →</button>
+        </div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <!-- UPLOAD RESUME PDF MODAL -->
+  <div id="pdfModal" class="modal-bg hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Upload Your Resume PDF</h3>
+        <button id="closePdfModal" class="icon-close" aria-label="Close">×</button>
+      </div>
+      <p class="page-sub">Works with any text-based resume PDF (college format, Canva, Overleaf, or profile export). Your file stays private on your device.</p>
+      <form id="pdfUploadForm" class="form-stack mt-12">
+        <label class="dropzone" for="pdfFileInput">
+          <input id="pdfFileInput" type="file" accept=".pdf,application/pdf" required />
+          <span id="pdfFileName">Click to choose a <strong>.pdf</strong> resume</span>
+        </label>
+        <button type="submit" class="btn btn-primary full-w">Analyze My Resume</button>
+      </form>
+      <div id="pdfStatus" class="result-box hidden"></div>
+    </div>
+  </div>
+
+  <!-- EDIT PROFILE MODAL -->
+  <div id="editModal" class="modal-bg hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Edit Profile</h3>
+        <button id="closeEditModal" class="icon-close" aria-label="Close">×</button>
+      </div>
+      <form id="editProfileForm" class="form-stack">
+        <label class="ctrl-label">Full Name<input id="epName" type="text" required /></label>
+        <label class="ctrl-label">Role / Degree<input id="epHeadline" type="text" /></label>
+        <label class="ctrl-label">City / Location<input id="epLocation" type="text" /></label>
+        <label class="ctrl-label">About You<textarea id="epSummary" rows="3"></textarea></label>
+        <button type="submit" class="btn btn-primary full-w">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/static/app.js?v=2"></script>
+</body>
+</html>
