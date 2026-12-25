@@ -249,7 +249,7 @@ body {
 
 /* COMPOSER & CONTROLS */
 .composer-card { margin-bottom: 14px; }
-.composer-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.composer-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .page-title { font-size: 19px; font-weight: 800; margin: 0 0 2px; letter-spacing: -0.3px; }
 .sec-title { font-size: 17px; font-weight: 800; margin: 0 0 3px; }
 .sub-head { font-size: 14px; font-weight: 800; margin: 0 0 6px; color: var(--ink); }

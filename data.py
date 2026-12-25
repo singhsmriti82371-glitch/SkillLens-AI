@@ -31,7 +31,7 @@ SEED_JOBS: List[Dict[str, Any]] = [
         "type": "Full-Time",
         "salary_lpa": 8.0,
         "posted": "2d ago",
-        "description": "Build responsive web portals using HTML, CSS, JavaScript, Python or PHP backends, and MySQL databases with strong DSA fundamentals.",
+        "description": "Build responsive web portals using HTML, CSS, JavaScript, Python or PHP backends, and MySQL databases with strong problem-solving fundamentals.",
         "required_skills": ["JavaScript", "HTML", "CSS", "Python", "MySQL", "PHP"],
         "bonus_skills": ["Data Structures", "OOP", "REST APIs"],
         "hiring_rule": {
