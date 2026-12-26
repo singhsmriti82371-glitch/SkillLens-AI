@@ -350,22 +350,26 @@ def build_fallback_coach(profile: Dict[str, Any], job: Dict[str, Any]) -> Dict[s
         ),
         "bullet_rewrites": [
             f"Built practical web projects aligned with {job['title']} requirements using {m_str}.",
-            f"Designed clean, responsive user experiences and connected dynamic data storage to real user workflows.",
-            f"Continuously upskilling in {first_gap} to deliver stronger, production-ready features.",
+            "Designed clean, responsive user experiences and connected dynamic data storage to real user workflows.",
+            (
+                f"Currently strengthening {first_gap} to deliver even stronger, production-ready features."
+                if missing
+                else "Delivered end-to-end projects covering all required skills, with clear demos and documentation."
+            ),
         ],
         "study_plan": [
             f"Day 1–2: Learn core basics of {first_gap} and build one tiny working example." if missing else "Day 1–2: Review your top 2 projects and write down the biggest problem each solves.",
             f"Day 3–4: Practice hands-on mini tasks using {matched[0] if matched else 'your main language'} and clean code structure.",
             f"Day 5: Prepare 2-minute walkthroughs of your best project for {job['company']}.",
             "Day 6: Update your resume bullets to highlight outcomes and working links.",
-            "Day 7: Practice answering the 5 mock interview questions right inside the Mock Interview tab.",
+            "Day 7: Practice answering the 5 questions right below in Mock Interview Practice.",
         ],
         "interview_questions": [
-            f"Tell me about a project you built using {matched[0] if matched else 'programming'} and what you learned.",
-            f"Why are you interested in the {job['title']} role at {job['company']}?",
-            f"How would you handle a situation where you need to learn {first_gap} quickly on the job?",
-            "What is the hardest bug you faced in a project and how did you fix it?",
-            "If you had 24 hours to improve one feature in your favorite project, what would you change?",
+            f"Tell me about a project using {matched[0] if matched else 'code'} and what you learned.",
+            f"Why do you want the {job['title']} role at {job['company']}?",
+            f"How would you quickly learn {first_gap} on the job?" if missing else "How do you debug a tricky issue when you get stuck?",
+            "What was your hardest bug in a project and how did you fix it?",
+            "Which one feature in your best project would you improve next?",
         ],
     }
 
@@ -859,17 +863,32 @@ def api_ai_chat(body: ChatIn):
         return {"answer": ans.strip()}
 
     ql = q.lower()
+    is_hinglish = any(w in ql for w in ("kaise", "kya", "sikhu", "batao", "mera", "mujhe", "hai", "chahiye", "karu"))
     missing = job["missing_skills"]
     matched = job["matched_skills"]
     if any(w in ql for w in ("salary", "package", "lpa", "pay")):
-        reply = f"{job['title']} at {job['company']} offers around ₹{job['salary_lpa']} LPA. Closing {', '.join(missing[:2]) or 'interview depth'} helps you negotiate stronger offers."
-    elif any(w in ql for w in ("missing", "learn", "gap", "sikhu", "kya")):
         reply = (
-            f"For {job['title']}, focus first on: {', '.join(missing)}! Try clicking '+ Simulate' on the right panel to see how much your score jumps."
-            if missing else "You already match all required skills for this role! Focus on practicing answers in the Mock Interview section."
+            f"{job['company']} में {job['title']} का अनुमानित पैकेज ₹{job['salary_lpa']} LPA है। {', '.join(missing[:2]) or 'इंटरव्यू तैयारी'} मज़बूत करने से बेहतर ऑफर के चांस बढ़ते हैं।"
+            if is_hinglish else
+            f"{job['title']} at {job['company']} offers around ₹{job['salary_lpa']} LPA. Closing {', '.join(missing[:2]) or 'interview depth'} helps you negotiate stronger offers."
         )
+    elif any(w in ql for w in ("missing", "learn", "gap", "sikhu", "kya")):
+        if is_hinglish:
+            reply = (
+                f"{job['title']} के लिए पहले ये सीखें: {', '.join(missing)}! दाएँ पैनल पर '+ Skill' पर क्लिक करके देखें कि स्कोर कितना बढ़ेगा।"
+                if missing else "बढ़िया! इस रोल की सभी ज़रूरी स्किल्स आपके पास पहले से हैं — अब नीचे Mock Interview Practice में जवाबों की प्रैक्टिस करें।"
+            )
+        else:
+            reply = (
+                f"For {job['title']}, focus first on: {', '.join(missing)}! Try clicking '+ Skill' on the right panel to see how much your score jumps."
+                if missing else "You already match all required skills for this role! Focus on practicing answers right below in Mock Interview Practice."
+            )
     elif any(w in ql for w in ("interview", "question", "sawal")):
-        reply = f"Be ready to explain 1 real project built with {', '.join((matched or ['your main skill'])[:2])}, why you want this role at {job['company']}, and one challenge you solved."
+        reply = (
+            f"{job['company']} के लिए {', '.join((matched or ['अपने प्रोजेक्ट्स'])[:2])} पर 1 असली प्रोजेक्ट, रोल चुनने की वजह, और 1 मुश्किल बग जो आपने फिक्स किया — ये तीनों तैयार रखें।"
+            if is_hinglish else
+            f"Be ready to explain 1 real project built with {', '.join((matched or ['your main skill'])[:2])}, why you want this role at {job['company']}, and one challenge you solved."
+        )
     elif any(w in ql for w in ("resume", "cover", "bio")):
         reply = f"Keep your top line short and outcome-focused: lead with {job['matched_skills'][0] if job['matched_skills'] else 'your best project'}, mention live demos, and tailor keywords to {job['title']}."
     else:

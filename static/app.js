@@ -153,7 +153,6 @@ function renderJobCard(j, threshold, isSel) {
       <div class="chip-wrap">
         ${j.matched_skills.map((s) => `<span class="skill-chip ok">✓ ${esc(s)}</span>`).join("")}
         ${j.missing_skills.map((s) => `<span class="skill-chip miss">+ Learn ${esc(s)}</span>`).join("")}
-        ${statusBadge(st)}
       </div>
 
       <div class="job-foot">
@@ -323,6 +322,8 @@ async function runMatch() {
   const threshold = Number(document.getElementById("threshSlider").value);
   const only_above = document.getElementById("onlyAboveCheck").checked;
   document.getElementById("threshLabel").textContent = `${threshold}%`;
+  const oal = document.getElementById("onlyAboveLabel");
+  if (oal) oal.textContent = `Hide roles below ${threshold}%`;
 
   STATE = await api("/api/match", {
     method: "POST",
@@ -444,7 +445,10 @@ function wireEvents() {
   });
   document.getElementById("sortSelect").addEventListener("change", runMatch);
   document.getElementById("threshSlider").addEventListener("input", () => {
-    document.getElementById("threshLabel").textContent = `${document.getElementById("threshSlider").value}%`;
+    const val = document.getElementById("threshSlider").value;
+    document.getElementById("threshLabel").textContent = `${val}%`;
+    const oal = document.getElementById("onlyAboveLabel");
+    if (oal) oal.textContent = `Hide roles below ${val}%`;
     runMatch();
   });
   document.getElementById("onlyAboveCheck").addEventListener("change", runMatch);
