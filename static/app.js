@@ -644,7 +644,7 @@ async function boot() {
   renderJobs();
   renderRightTree();
   populateMockQuestions();
-  addChatBubble("Hi! Pick any role and ask me what to learn first, how to prepare for the interview, or how to improve your resume (English, Hindi, or Hinglish).", "ai");
+  addChatBubble("Hi! Pick any role and ask me what to learn first, how to prepare for the interview, or how to improve your resume.", "ai");
 }
 
 boot().catch((e) => toast(`Could not load app: ${e.message}`));
