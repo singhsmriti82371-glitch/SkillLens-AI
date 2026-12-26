@@ -1,5 +1,7 @@
 # SkillLens AI
 
+**Live App:** [https://skilllens-ai-0qq6.onrender.com](https://skilllens-ai-0qq6.onrender.com)
+
 I built **SkillLens AI** to solve a problem almost every college student and fresher faces during placements: you apply to dozens of roles without knowing how closely you match, which single skill will actually unlock more opportunities, or how to practice answers before an interview.
 
 Instead of just listing jobs, this app puts your resume analysis, job fit tracking, skill simulator, and interview preparation in one clean workspace.
