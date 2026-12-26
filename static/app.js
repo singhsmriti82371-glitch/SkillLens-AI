@@ -694,9 +694,52 @@ function wireAuthEvents() {
   });
 
   document.getElementById("btnDemoLogin").addEventListener("click", async () => {
-    document.getElementById("loginEmail").value = "demo@skilllens.ai";
-    document.getElementById("loginPw").value = "demo1234";
-    fIn.dispatchEvent(new Event("submit", { cancelable: true }));
+    const err = document.getElementById("loginErr");
+    err.classList.add("hidden");
+    try {
+      const res = await api("/api/auth/demo", { method: "POST" });
+      AUTH_TOKEN = res.token;
+      localStorage.setItem("sl_auth_token", AUTH_TOKEN);
+      await startWorkspace();
+    } catch (ex) {
+      err.textContent = ex.message;
+      err.classList.remove("hidden");
+    }
+  });
+
+  const accModal = document.getElementById("accountModal");
+  document.getElementById("btnOpenAccount").addEventListener("click", () => accModal.classList.remove("hidden"));
+  document.getElementById("closeAccountModal").addEventListener("click", () => accModal.classList.add("hidden"));
+  accModal.addEventListener("click", (e) => { if (e.target === accModal) accModal.classList.add("hidden"); });
+
+  document.getElementById("pwChangeForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      await api("/api/auth/password", {
+        method: "POST",
+        body: JSON.stringify({
+          old_password: document.getElementById("oldPwInput").value,
+          new_password: document.getElementById("newPwInput").value,
+        }),
+      });
+      e.target.reset();
+      accModal.classList.add("hidden");
+      toast("Password updated!");
+    } catch (ex) {
+      toast(ex.message);
+    }
+  });
+
+  document.getElementById("btnDeleteAccount").addEventListener("click", async () => {
+    if (!confirm("Permanently delete your account and saved data?")) return;
+    try {
+      await api("/api/auth/account", { method: "DELETE" });
+      accModal.classList.add("hidden");
+      showAuthScreen();
+      toast("Account deleted.");
+    } catch (ex) {
+      toast(ex.message);
+    }
   });
 
   fUp.addEventListener("submit", async (e) => {
