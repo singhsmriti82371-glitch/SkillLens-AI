@@ -14,7 +14,7 @@ Instead of just listing jobs, this app puts your resume analysis, job fit tracki
 - **Learning Path Breakdown** — Tap any role to view a clear step-by-step skill checklist and readiness status (`Ready to Apply` / `Almost Ready`).
 - **Check Any Job Posting** — Paste a job description from email, college groups, or placement notices to immediately see how well you fit and save it to your list.
 - **Application Tracker** — Keep everything organized across `Saved`, `Applied`, `Interview`, and `Offer` stages without using spreadsheets.
-- **Cover Note & Mock Interview Practice** — Generate a tailored cover note and 7-day prep checklist, practice answers right in the browser with instant `/10` feedback, and ask follow-up questions in English, Hindi, or Hinglish.
+- **Cover Note & Mock Interview Practice** — Generate a tailored cover note and 7-day prep checklist, practice answers right in the browser with instant `/10` feedback, and ask follow-up questions in simple English.
 
 ## Built With
 
