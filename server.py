@@ -856,37 +856,26 @@ def api_ai_chat(body: ChatIn):
         f"You are SkillLens AI, a friendly career coach helping {prof['name']} prepare for {job['title']} at {job['company']}.\n"
         f"Skills: {', '.join(prof['skills'])}. Matched: {', '.join(job['matched_skills'])}. Missing: {', '.join(job['missing_skills'])}. Match: {job['score']}%.\n"
         f"Question: {q}\n"
-        "Answer in 3 concise, encouraging sentences matching the user's language (Hindi/Hinglish/English)."
+        "Answer in 3 short, simple, encouraging sentences in plain English."
     )
     ans = call_gemini_text(prompt, json_mode=False)
     if ans:
         return {"answer": ans.strip()}
 
     ql = q.lower()
-    is_hinglish = any(w in ql for w in ("kaise", "kya", "sikhu", "batao", "mera", "mujhe", "hai", "chahiye", "karu"))
     missing = job["missing_skills"]
     matched = job["matched_skills"]
     if any(w in ql for w in ("salary", "package", "lpa", "pay")):
         reply = (
-            f"{job['company']} में {job['title']} का अनुमानित पैकेज ₹{job['salary_lpa']} LPA है। {', '.join(missing[:2]) or 'इंटरव्यू तैयारी'} मज़बूत करने से बेहतर ऑफर के चांस बढ़ते हैं।"
-            if is_hinglish else
             f"{job['title']} at {job['company']} offers around ₹{job['salary_lpa']} LPA. Closing {', '.join(missing[:2]) or 'interview depth'} helps you negotiate stronger offers."
         )
-    elif any(w in ql for w in ("missing", "learn", "gap", "sikhu", "kya")):
-        if is_hinglish:
-            reply = (
-                f"{job['title']} के लिए पहले ये सीखें: {', '.join(missing)}! दाएँ पैनल पर '+ Skill' पर क्लिक करके देखें कि स्कोर कितना बढ़ेगा।"
-                if missing else "बढ़िया! इस रोल की सभी ज़रूरी स्किल्स आपके पास पहले से हैं — अब नीचे Mock Interview Practice में जवाबों की प्रैक्टिस करें।"
-            )
-        else:
-            reply = (
-                f"For {job['title']}, focus first on: {', '.join(missing)}! Try clicking '+ Skill' on the right panel to see how much your score jumps."
-                if missing else "You already match all required skills for this role! Focus on practicing answers right below in Mock Interview Practice."
-            )
-    elif any(w in ql for w in ("interview", "question", "sawal")):
+    elif any(w in ql for w in ("missing", "learn", "gap")):
         reply = (
-            f"{job['company']} के लिए {', '.join((matched or ['अपने प्रोजेक्ट्स'])[:2])} पर 1 असली प्रोजेक्ट, रोल चुनने की वजह, और 1 मुश्किल बग जो आपने फिक्स किया — ये तीनों तैयार रखें।"
-            if is_hinglish else
+            f"For {job['title']}, focus first on: {', '.join(missing)}! Try clicking '+ Skill' on the right panel to see how much your score jumps."
+            if missing else "You already match all required skills for this role! Focus on practicing answers right below in Mock Interview Practice."
+        )
+    elif any(w in ql for w in ("interview", "question")):
+        reply = (
             f"Be ready to explain 1 real project built with {', '.join((matched or ['your main skill'])[:2])}, why you want this role at {job['company']}, and one challenge you solved."
         )
     elif any(w in ql for w in ("resume", "cover", "bio")):
