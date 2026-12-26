@@ -32,7 +32,8 @@ except Exception:
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
-DB_PATH = BASE_DIR / "skilllens.db"
+DB_PATH = Path(os.getenv("SKILLLENS_DB_PATH", str(BASE_DIR / "skilllens.db")))
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
 app = FastAPI(title="SkillLens AI — Career Match & Prep Platform", version="2.1.0")
@@ -498,6 +499,11 @@ class LoginIn(BaseModel):
     password: str
 
 
+class PasswordChangeIn(BaseModel):
+    old_password: str
+    new_password: str
+
+
 class MatchRequest(BaseModel):
     search: str = ""
     sort_by: str = "score"
@@ -571,8 +577,8 @@ def api_register(body: RegisterIn):
         raise HTTPException(status_code=400, detail="Please enter your full name.")
     if "@" not in email or "." not in email:
         raise HTTPException(status_code=400, detail="Please enter a valid email address.")
-    if len(pw) < 4:
-        raise HTTPException(status_code=400, detail="Password must be at least 4 characters.")
+    if len(pw) < 8:
+        raise HTTPException(status_code=400, detail="Password must be at least 8 characters.")
 
     conn = get_conn()
     if conn.execute("SELECT 1 FROM users WHERE email = ?", (email,)).fetchone():
@@ -623,6 +629,55 @@ def api_login(body: LoginIn):
     conn.commit()
     conn.close()
     return {"ok": True, "token": token, "user": {"id": row["id"], "name": row["name"], "email": row["email"]}}
+
+
+@app.post("/api/auth/demo")
+def api_demo_login():
+    """Issue a session token for the built-in HR/Judge demo account without exposing credentials in JS."""
+    conn = get_conn()
+    row = conn.execute("SELECT id, name, email FROM users WHERE email = ?", ("demo@skilllens.ai",)).fetchone()
+    if not row:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Demo account unavailable.")
+    token = secrets.token_urlsafe(24)
+    conn.execute("INSERT INTO sessions (token, user_id, created_at) VALUES (?, ?, ?)", (token, row["id"], now_iso()))
+    conn.commit()
+    conn.close()
+    return {"ok": True, "token": token, "user": {"id": row["id"], "name": row["name"], "email": row["email"]}}
+
+
+@app.post("/api/auth/password")
+def api_change_password(body: PasswordChangeIn, user: Dict[str, Any] = Depends(require_user)):
+    if len(body.new_password) < 8:
+        raise HTTPException(status_code=400, detail="New password must be at least 8 characters.")
+    conn = get_conn()
+    row = conn.execute("SELECT password_hash, salt FROM users WHERE id = ?", (user["id"],)).fetchone()
+    if not row or hash_pw(body.old_password, row["salt"]) != row["password_hash"]:
+        conn.close()
+        raise HTTPException(status_code=401, detail="Current password is incorrect.")
+    new_salt = secrets.token_hex(8)
+    conn.execute(
+        "UPDATE users SET password_hash = ?, salt = ? WHERE id = ?",
+        (hash_pw(body.new_password, new_salt), new_salt, user["id"]),
+    )
+    conn.commit()
+    conn.close()
+    return {"ok": True}
+
+
+@app.delete("/api/auth/account")
+def api_delete_account(user: Dict[str, Any] = Depends(require_user)):
+    if user["email"] == "demo@skilllens.ai":
+        raise HTTPException(status_code=400, detail="The shared HR demo account cannot be deleted.")
+    conn = get_conn()
+    conn.execute("DELETE FROM sessions WHERE user_id = ?", (user["id"],))
+    conn.execute("DELETE FROM user_applications WHERE user_id = ?", (user["id"],))
+    conn.execute("DELETE FROM user_profiles WHERE user_id = ?", (user["id"],))
+    conn.execute("DELETE FROM jobs WHERE owner_user_id = ? AND is_custom = 1", (user["id"],))
+    conn.execute("DELETE FROM users WHERE id = ?", (user["id"],))
+    conn.commit()
+    conn.close()
+    return {"ok": True}
 
 
 @app.post("/api/auth/logout")
