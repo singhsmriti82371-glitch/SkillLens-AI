@@ -7,9 +7,52 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=4" />
+  <link rel="stylesheet" href="/static/styles.css?v=5" />
 </head>
 <body>
+
+  <!-- AUTH GATE (Shown first until signed in) -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-logo lg">SL</div>
+        <div>
+          <h1 class="auth-title">SkillLens AI</h1>
+          <p class="auth-sub">Smart Career Match &amp; Interview Prep</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="tabSignIn" type="button" class="auth-tab active">Sign In</button>
+        <button id="tabSignUp" type="button" class="auth-tab">New User? Sign Up</button>
+      </div>
+
+      <!-- SIGN IN FORM -->
+      <form id="loginForm" class="form-stack">
+        <label class="ctrl-label">Email<input id="loginEmail" type="email" required placeholder="you@example.com" autocomplete="email" /></label>
+        <label class="ctrl-label">Password<input id="loginPw" type="password" required placeholder="Enter password" autocomplete="current-password" /></label>
+        <p id="loginErr" class="auth-err hidden"></p>
+        <button type="submit" class="btn btn-primary full-w">Sign In</button>
+        <button id="btnDemoLogin" type="button" class="btn btn-outline full-w">Quick HR / Judge Demo Sign In</button>
+      </form>
+
+      <!-- CREATE ACCOUNT FORM -->
+      <form id="registerForm" class="form-stack hidden">
+        <label class="ctrl-label">Full Name *<input id="regName" type="text" required placeholder="e.g. Riya Sharma" /></label>
+        <label class="ctrl-label">Email *<input id="regEmail" type="email" required placeholder="you@example.com" /></label>
+        <label class="ctrl-label">Password (min 4 chars) *<input id="regPw" type="password" required minlength="4" placeholder="Create password" /></label>
+        <div class="form-2">
+          <label class="ctrl-label">Degree / Role<input id="regHead" type="text" placeholder="B.Tech CSE Student" /></label>
+          <label class="ctrl-label">City<input id="regLoc" type="text" placeholder="India" value="India" /></label>
+        </div>
+        <p id="regErr" class="auth-err hidden"></p>
+        <button type="submit" class="btn btn-primary full-w">Create Account &amp; Start</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN WORKSPACE (Unlocked after Sign In) -->
+  <div id="appShell" class="hidden">
 
   <!-- CLEAN BRIGHT TOP NAVBAR -->
   <header class="topbar">
@@ -42,6 +85,7 @@
           <span>Prep &amp; AI</span>
         </button>
         <button id="btnOpenPdf" class="btn btn-primary btn-sm nav-cta">Upload Resume</button>
+        <button id="btnLogout" class="btn btn-ghost btn-sm nav-cta" title="Sign out">Logout</button>
       </nav>
     </div>
   </header>
@@ -120,7 +164,7 @@
               <h1 class="page-title">Best Roles Matched For You</h1>
               <p class="page-sub">See your real fit score, spot missing skills, and track every application in one place.</p>
             </div>
-            <a href="/api/export-report" class="btn btn-outline btn-sm" download>Download Report</a>
+            <button id="btnExportReport" type="button" class="btn btn-outline btn-sm">Download Report</button>
           </div>
 
           <div class="controls-grid">
@@ -243,7 +287,7 @@
           <h3 class="sub-head">Ask Career Mentor</h3>
           <div id="chatMessages" class="chat-box"></div>
           <form id="chatForm" class="chat-row">
-            <input id="chatInput" type="text" placeholder="Ask a question about this role…" />
+            <input id="chatInput" type="text" placeholder="Ask in English, Hindi or Hinglish…" />
             <button type="submit" class="btn btn-primary btn-sm">Send</button>
           </form>
         </div>
@@ -321,7 +365,9 @@
     </div>
   </div>
 
+  </div><!-- /#appShell -->
+
   <div id="toast" class="toast"></div>
-  <script src="/static/app.js?v=4"></script>
+  <script src="/static/app.js?v=5"></script>
 </body>
 </html>
