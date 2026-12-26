@@ -1,4 +1,5 @@
 let STATE = null;
+let AUTH_TOKEN = localStorage.getItem("sl_auth_token") || "";
 let SELECTED_JOB_ID = null;
 let ACTIVE_TAB = "jobs";
 let LAST_COACH = null;
@@ -23,14 +24,31 @@ function initials(name) {
 }
 
 async function api(url, opts = {}) {
-  const headers = opts.headers || {};
+  const headers = { ...(opts.headers || {}) };
+  if (AUTH_TOKEN) headers["Authorization"] = `Bearer ${AUTH_TOKEN}`;
   if (!(opts.body instanceof FormData) && !headers["Content-Type"]) {
     headers["Content-Type"] = "application/json";
   }
   const res = await fetch(url, { ...opts, headers });
   const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && url !== "/api/auth/login" && url !== "/api/auth/register") {
+    showAuthScreen();
+    throw new Error(data.detail || "Please sign in.");
+  }
   if (!res.ok) throw new Error(data.detail || `Something went wrong (${res.status})`);
   return data;
+}
+
+function showAuthScreen() {
+  AUTH_TOKEN = "";
+  localStorage.removeItem("sl_auth_token");
+  document.getElementById("appShell").classList.add("hidden");
+  document.getElementById("authScreen").classList.remove("hidden");
+}
+
+function showAppShell() {
+  document.getElementById("authScreen").classList.add("hidden");
+  document.getElementById("appShell").classList.remove("hidden");
 }
 
 function switchTab(tab) {
@@ -635,8 +653,103 @@ function wireEvents() {
   });
 }
 
-async function boot() {
-  wireEvents();
+function wireAuthEvents() {
+  const tabIn = document.getElementById("tabSignIn");
+  const tabUp = document.getElementById("tabSignUp");
+  const fIn = document.getElementById("loginForm");
+  const fUp = document.getElementById("registerForm");
+
+  tabIn.addEventListener("click", () => {
+    tabIn.classList.add("active");
+    tabUp.classList.remove("active");
+    fIn.classList.remove("hidden");
+    fUp.classList.add("hidden");
+  });
+  tabUp.addEventListener("click", () => {
+    tabUp.classList.add("active");
+    tabIn.classList.remove("active");
+    fUp.classList.remove("hidden");
+    fIn.classList.add("hidden");
+  });
+
+  fIn.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = document.getElementById("loginErr");
+    err.classList.add("hidden");
+    try {
+      const res = await api("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify({
+          email: document.getElementById("loginEmail").value,
+          password: document.getElementById("loginPw").value,
+        }),
+      });
+      AUTH_TOKEN = res.token;
+      localStorage.setItem("sl_auth_token", AUTH_TOKEN);
+      await startWorkspace();
+    } catch (ex) {
+      err.textContent = ex.message;
+      err.classList.remove("hidden");
+    }
+  });
+
+  document.getElementById("btnDemoLogin").addEventListener("click", async () => {
+    document.getElementById("loginEmail").value = "demo@skilllens.ai";
+    document.getElementById("loginPw").value = "demo1234";
+    fIn.dispatchEvent(new Event("submit", { cancelable: true }));
+  });
+
+  fUp.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = document.getElementById("regErr");
+    err.classList.add("hidden");
+    try {
+      const res = await api("/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify({
+          name: document.getElementById("regName").value,
+          email: document.getElementById("regEmail").value,
+          password: document.getElementById("regPw").value,
+          headline: document.getElementById("regHead").value,
+          location: document.getElementById("regLoc").value,
+        }),
+      });
+      AUTH_TOKEN = res.token;
+      localStorage.setItem("sl_auth_token", AUTH_TOKEN);
+      await startWorkspace();
+      toast("Welcome to SkillLens AI!");
+    } catch (ex) {
+      err.textContent = ex.message;
+      err.classList.remove("hidden");
+    }
+  });
+
+  document.getElementById("btnLogout").addEventListener("click", async () => {
+    try { await api("/api/auth/logout", { method: "POST" }); } catch {}
+    showAuthScreen();
+    toast("Signed out.");
+  });
+
+  document.getElementById("btnExportReport").addEventListener("click", async () => {
+    try {
+      const res = await fetch("/api/export-report", {
+        headers: AUTH_TOKEN ? { Authorization: `Bearer ${AUTH_TOKEN}` } : {},
+      });
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "skilllens_career_report.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      toast(err.message);
+    }
+  });
+}
+
+async function startWorkspace() {
+  showAppShell();
   STATE = await api("/api/state");
   SELECTED_JOB_ID = STATE.jobs[0]?.id || null;
   renderProfile();
@@ -644,7 +757,24 @@ async function boot() {
   renderJobs();
   renderRightTree();
   populateMockQuestions();
-  addChatBubble("Hi! Pick any role and ask me what to learn first, how to prepare for the interview, or how to improve your resume.", "ai");
+  const box = document.getElementById("chatMessages");
+  if (!box.children.length) {
+    addChatBubble("Hi! Pick any role and ask me what to learn first, how to prepare for the interview, or how to improve your resume (English, Hindi, or Hinglish).", "ai");
+  }
 }
 
-boot().catch((e) => toast(`Could not load app: ${e.message}`));
+async function boot() {
+  wireAuthEvents();
+  wireEvents();
+  if (!AUTH_TOKEN) {
+    showAuthScreen();
+    return;
+  }
+  try {
+    await startWorkspace();
+  } catch {
+    showAuthScreen();
+  }
+}
+
+boot();
