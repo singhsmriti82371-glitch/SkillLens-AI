@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=5" />
+  <link rel="stylesheet" href="/static/styles.css?v=6" />
 </head>
 <body>
 
@@ -21,6 +21,12 @@
           <p class="auth-sub">Smart Career Match &amp; Interview Prep</p>
         </div>
       </div>
+
+      <ul class="auth-highlights">
+        <li>✓ Resume PDF skill extraction &amp; instant role fit</li>
+        <li>✓ What-If Skill Simulator to spot high-impact skills</li>
+        <li>✓ Application tracker, cover notes &amp; mock interview prep</li>
+      </ul>
 
       <div class="auth-tabs" role="tablist">
         <button id="tabSignIn" type="button" class="auth-tab active">Sign In</button>
@@ -40,7 +46,7 @@
       <form id="registerForm" class="form-stack hidden">
         <label class="ctrl-label">Full Name *<input id="regName" type="text" required placeholder="e.g. Riya Sharma" /></label>
         <label class="ctrl-label">Email *<input id="regEmail" type="email" required placeholder="you@example.com" /></label>
-        <label class="ctrl-label">Password (min 4 chars) *<input id="regPw" type="password" required minlength="4" placeholder="Create password" /></label>
+        <label class="ctrl-label">Password (min 8 chars) *<input id="regPw" type="password" required minlength="8" placeholder="At least 8 characters" /></label>
         <div class="form-2">
           <label class="ctrl-label">Degree / Role<input id="regHead" type="text" placeholder="B.Tech CSE Student" /></label>
           <label class="ctrl-label">City<input id="regLoc" type="text" placeholder="India" value="India" /></label>
@@ -85,6 +91,7 @@
           <span>Prep &amp; AI</span>
         </button>
         <button id="btnOpenPdf" class="btn btn-primary btn-sm nav-cta">Upload Resume</button>
+        <button id="btnOpenAccount" class="btn btn-ghost btn-sm nav-cta" title="Account settings">Account</button>
         <button id="btnLogout" class="btn btn-ghost btn-sm nav-cta" title="Sign out">Logout</button>
       </nav>
     </div>
@@ -367,7 +374,25 @@
 
   </div><!-- /#appShell -->
 
+  <!-- ACCOUNT SETTINGS MODAL -->
+  <div id="accountModal" class="modal-bg hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Account Settings</h3>
+        <button id="closeAccountModal" class="icon-close" aria-label="Close">×</button>
+      </div>
+      <form id="pwChangeForm" class="form-stack">
+        <label class="ctrl-label">Current Password<input id="oldPwInput" type="password" required /></label>
+        <label class="ctrl-label">New Password (min 8 chars)<input id="newPwInput" type="password" required minlength="8" /></label>
+        <button type="submit" class="btn btn-primary full-w">Update Password</button>
+      </form>
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+        <button id="btnDeleteAccount" type="button" class="btn-del-job full-w" style="padding:8px 12px;font-size:12.5px">Delete My Account</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
-  <script src="/static/app.js?v=5"></script>
+  <script src="/static/app.js?v=6"></script>
 </body>
 </html>
